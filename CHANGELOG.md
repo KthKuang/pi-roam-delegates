@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.1]
+
+- The npm package has the keyword `pi-roam-plugin`, so npm's search finds it among the Pi Roam plugins. The plugin itself hasn't changed.
+
 ## [0.1.0]
 
 The first public release.

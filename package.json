@@ -1,7 +1,10 @@
 {
 	"name": "@kthkuang/pi-roam-delegates",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Lets agents outside this Pi run its projects and sessions over MCP, each as a person of its own with the role you give it.",
+	"keywords": [
+		"pi-roam-plugin"
+	],
 	"license": "MIT",
 	"repository": {
 		"type": "git",
