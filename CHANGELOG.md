@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.0]
+
+- A project can have a guide for delegates, written in its settings. `list_projects` gives it as `description`, null where there is none.
+
 ## [0.1.1]
 
 - The npm package has the keyword `pi-roam-plugin`, so npm's search finds it among the Pi Roam plugins. The plugin itself hasn't changed.
