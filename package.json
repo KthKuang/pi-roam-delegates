@@ -15,7 +15,8 @@
 		"*.ts",
 		"*.tsx",
 		"plugin.json",
-		"CHANGELOG.md"
+		"CHANGELOG.md",
+		"THIRD_PARTY_NOTICES.md"
 	],
 	"publishConfig": {
 		"access": "public"

@@ -96,4 +96,4 @@ Open an issue to report a bug or suggest a feature. This repository doesn't take
 
 ## License
 
-[MIT](LICENSE). Some of the code is based on [Pi](https://github.com/earendil-works/pi), which is also under the MIT license.
+[MIT](LICENSE). Some of the code is based on Pi, which is also under the MIT license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
