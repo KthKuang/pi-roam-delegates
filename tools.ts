@@ -6,6 +6,7 @@ import {
 	type Ctx,
 	described,
 	editor,
+	idOf,
 	int,
 	type JsonValue,
 	type KindName,
@@ -32,6 +33,7 @@ import {
 	SystemEntry,
 	sessionOf,
 	str,
+	ThingsList,
 	until,
 	uuidv7,
 	viewer,
@@ -49,6 +51,7 @@ import {
 	type SessionSummary,
 	SessionWorkspace,
 } from "@earendil-works/pi-roam/v1/sessions";
+import { ProjectDescription } from "./contract.ts";
 
 /** A refusal in words the calling delegate may read. */
 export class Refused extends Error {}
@@ -92,12 +95,24 @@ const Name = str({ min: 1, max: NAME_MAX });
 export const TOOLS: readonly Tool[] = [
 	tool(
 		"list_projects",
-		{ description: "The projects you may see, with your role in each.", needs: viewer, reads: true, input: obj({}) },
-		async (_args, ctx) => ({
-			projects: (await places(ctx))
-				.filter((row) => row.kind === Project.name)
-				.map((row) => shownPlace(row, "project")),
-		}),
+		{
+			description:
+				"The projects you may see, with your role in each. `description`, where there is one, says what a project is for and how to ask for it.",
+			needs: viewer,
+			reads: true,
+			input: obj({}),
+		},
+		async (_args, ctx) => {
+			const rows = (await places(ctx)).filter((row) => row.kind === Project.name);
+			return {
+				projects: await Promise.all(
+					rows.map(async (row) => ({
+						...shownPlace(row, "project"),
+						description: await descriptionOf(row.workspace, ctx),
+					})),
+				),
+			};
+		},
 	),
 	tool(
 		"list_sessions",
@@ -421,7 +436,7 @@ async function places(ctx: Ctx): Promise<RolePlaceRow[]> {
 
 const parentOf = (row: RolePlaceRow) => row.path.at(-2);
 
-function shownPlace(row: RolePlaceRow, what: "project" | "session"): JsonValue {
+function shownPlace(row: RolePlaceRow, what: "project" | "session"): Record<string, JsonValue> {
 	const parent = parentOf(row);
 	return {
 		[what]: row.workspace,
@@ -432,6 +447,17 @@ function shownPlace(row: RolePlaceRow, what: "project" | "session"): JsonValue {
 			? {}
 			: { attention: row.activity.attention, last_active: time(row.activity.touchedAt) }),
 	};
+}
+
+/** What `project` says to delegates, null while it says nothing. */
+async function descriptionOf(project: WorkspaceId, ctx: Ctx): Promise<string | null> {
+	// `here`: one made at Global by mistake is no project's.
+	const held = await ctx.get(ThingsList, { workspace: project, kind: ProjectDescription.name, from: "here" });
+	const [row] = (await first(held.list, ctx)).rows;
+	const thing = row && idOf(ProjectDescription, row);
+	if (thing === undefined) return null;
+	const read = withTicks(await ctx.get(ProjectDescription.contract, { workspace: project, thing }), "read");
+	return read?.text.value.trim() || null;
 }
 
 async function make(at: WorkspaceId, kind: KindName, name: string, input: JsonValue, ctx: Ctx): Promise<WorkspaceId> {

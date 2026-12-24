@@ -23,8 +23,9 @@ const CAPABILITIES = { tools: {} };
 const INSTRUCTIONS = [
 	"Runs projects and sessions of a Pi Roam. A project is a folder on the owner's machine; a session in it has an",
 	"agent that works there with the project's own skills and instructions.",
-	"Start with list_projects. To have work done: create_session with a prompt, then get_session with wait_seconds until",
-	"its state is no longer working. A session may ask something: see list_questions.",
+	"Start with list_projects and go by each project's description, where it has one. To have work done: create_session",
+	"with a prompt, then get_session with wait_seconds until its state is no longer working. A session may ask something:",
+	"see list_questions.",
 ].join(" ");
 const NO_STORE = { "Cache-Control": "no-store" };
 // The tools depend on the delegate's roles, which an owner may change at any time.

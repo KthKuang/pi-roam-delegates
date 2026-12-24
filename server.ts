@@ -1,7 +1,7 @@
 // The server side: the store, the owners' object, and the HTTP routes. An MCP request is authenticated as the
 // delegate's own person, on that route alone, and every tool then holds Roam's objects as that person: Roam's roles
 // decide, not this plugin.
-import { AllPeople, contribute, defineFacet, forbidden, Workspace, withTicks } from "@earendil-works/pi-roam/v1";
+import { AllPeople, contribute, defineFacet, forbidden, str, Workspace, withTicks } from "@earendil-works/pi-roam/v1";
 import {
 	Authenticators,
 	admitOwner,
@@ -9,15 +9,34 @@ import {
 	type HttpRequest,
 	type HttpRoute,
 	People,
+	thingServer,
 } from "@earendil-works/pi-roam/v1/server";
-import { Delegates } from "./contract.ts";
+import { Delegates, ProjectDescription } from "./contract.ts";
 import { oauthRoutes, unauthorized } from "./oauth.ts";
 import { delegatesPlugin, MCP_PATH } from "./plugin.ts";
 import { respond } from "./protocol.ts";
 import { DelegateStore, serveDelegateStore } from "./store.ts";
 
+/** Roam keeps it, checks who reads and writes it, and removes it with its project. */
+const DescriptionValue = delegatesPlugin.thingValue(ProjectDescription, "description-text", {
+	version: 1,
+	schema: str(),
+	empty: "",
+});
+
 export default defineFacet((host) => {
 	serveDelegateStore(host);
+
+	thingServer(host, ProjectDescription, {
+		values: [DescriptionValue],
+		implement: ({ thing, self }) => {
+			const value = DescriptionValue.at(self, thing);
+			return {
+				text: () => value.value,
+				set: ({ text }, ctx) => value.update(() => text, ctx),
+			};
+		},
+	});
 
 	host.serve(
 		Delegates,

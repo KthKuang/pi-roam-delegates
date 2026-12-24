@@ -4,6 +4,7 @@ import { afterEach, it } from "node:test";
 import {
 	AllPeople,
 	BACKGROUND_CONTEXT,
+	type IdOf,
 	NO_THING,
 	PI_WORKSPACE,
 	RequestInbox,
@@ -14,8 +15,8 @@ import {
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
-import { callAnswer, person as someone } from "@earendil-works/pi-roam/v1/testing";
-import { Delegates } from "../contract.ts";
+import { callAnswer, type PagePerson, person as someone } from "@earendil-works/pi-roam/v1/testing";
+import { DESCRIPTION_MAX, Delegates, ProjectDescription } from "../contract.ts";
 import { type Json, mcp } from "./mcp.ts";
 import { type Place, place } from "./place.ts";
 
@@ -301,6 +302,54 @@ it("lets Roam's roles decide", async () => {
 	assert.equal((await reads.call("get_session", { session: inA, wait_seconds: 30 })).answer, "ok");
 	await reads.refused("send_message", { session: inA, text: "Hi" });
 	await reads.refused("stop_session", { session: inA });
+});
+
+it("tells delegates what a project is for", async () => {
+	p = await place(["ok"]);
+	const { client: all } = await p.connect("Everywhere", "editor");
+	const { project: a } = await all.call("create_project", { name: "A", folder: p.folder });
+	await all.call("create_project", { name: "B", folder: p.folder });
+	const told = async (client: typeof all) =>
+		Object.fromEntries((await client.call("list_projects")).projects.map((row: Json) => [row.name, row.description]));
+	const makeAt = (workspace: WorkspaceId) =>
+		p.as(p.owner, async (ctx) => {
+			const makes = withTicks(await ctx.get(Workspace, { workspace }), "make")!;
+			const { thing } = await makes.makeThing({ kind: ProjectDescription.name, name: "D", input: {} }, ctx);
+			return thing as IdOf<typeof ProjectDescription>;
+		});
+	/** Writes the description as `who`, false where their role doesn't give Edit. */
+	const write = (who: PagePerson, workspace: WorkspaceId, thing: IdOf<typeof ProjectDescription>, text: string) =>
+		p.as(who, async (ctx) => {
+			const edit = withTicks(await ctx.get(ProjectDescription.contract, { workspace, thing }), "edit");
+			await edit?.set({ text }, ctx);
+			return edit !== undefined;
+		});
+
+	assert.deepEqual(await told(all), { A: null, B: null });
+	const ofA = await makeAt(a);
+	assert.deepEqual(await told(all), { A: null, B: null }); // made, and still empty
+	await write(p.owner, a, ofA, "  Adds subtitles. Send the video's full path.\n");
+	const said = "Adds subtitles. Send the video's full path.";
+	assert.deepEqual(await told(all), { A: said, B: null });
+	for (const role of ["editor", "participant", "viewer"] as const)
+		assert.deepEqual(await told((await p.connect(role, role, a)).client), { A: said });
+
+	// One at Global is no project's, though Roam hands it down to all of them.
+	const global = await p.as(
+		p.owner,
+		async (ctx) => (await ctx.get(Workspace, { workspace: PI_WORKSPACE })).info.value,
+	);
+	await write(p.owner, global.workspace, await makeAt(global.workspace), "Everything.");
+	assert.deepEqual(await told(all), { A: said, B: null });
+
+	// One per project, changed by its Editors alone, and short.
+	await assert.rejects(makeAt(a));
+	const reader = await someone(p.server, { name: "Reader", in: [a], role: "participant" }, BACKGROUND_CONTEXT);
+	assert.equal(await write(reader, a, ofA, "Mine."), false);
+	await assert.rejects(write(p.owner, a, ofA, "x".repeat(DESCRIPTION_MAX + 1)));
+	const editor = await someone(p.server, { name: "Editor", in: [a], role: "editor" }, BACKGROUND_CONTEXT);
+	assert.equal(await write(editor, a, ofA, "Cuts videos."), true);
+	assert.deepEqual(await told(all), { A: "Cuts videos.", B: null });
 });
 
 it("lists the delegates for owners and lets go of one", async () => {

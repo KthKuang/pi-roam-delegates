@@ -52,5 +52,14 @@ export const messages = delegatesPlugin.messages({
 		disconnect: "Disconnect",
 		disconnectAsk: (name: string) => `Disconnect ${name}?`,
 		disconnectWhat: "It loses its access at once and leaves this Pi. What it made stays.",
+		description: "Guide for delegates",
+		descriptionWhat:
+			"Delegates read this to decide when and how to use this project. Say what it does, what it needs from them and what they get back.",
+		descriptionNext: "Delegates read this to decide when and how to use this project. You write it in the next step.",
+		descriptionNone: "No guide yet",
+		descriptionPlace: "Only a project can have a guide for delegates.",
+		save: "Save",
+		tickRead: "Read",
+		tickEdit: "Edit",
 	},
 });

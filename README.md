@@ -33,6 +33,14 @@ The place and the role decide how far a delegate reaches:
 
 If an agent loses its access, open its delegate in the same list and get a new code. When you disconnect a delegate, its access ends at once, and what it made stays. Removing it under All people has the same effect.
 
+## Write a guide for delegates
+
+Tell your delegates what a project is for, so that they pick the right one and ask for it the right way. In the project's settings, choose New here, then Guide for delegates, and write what the project does, what it needs from them and what they get back. For example:
+
+> Adds subtitles to a video. Send the video's full path. You get the path of the new file.
+
+`list_projects` gives it, as `description`, to every delegate that can see the project. Editors of the project can change it, and the project's own agents don't get it. It stays in Roam, not in the project's folder.
+
 ## Tools
 
 - Read (Viewer and up): `list_projects`, `list_sessions`, `get_session`, `read_session`, `list_questions`

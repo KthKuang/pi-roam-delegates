@@ -1,10 +1,11 @@
 // What an owner sees and does: this Pi's delegates (agents from outside it, over MCP), connecting one and
-// disconnecting it. A delegate is a person of this Pi (it shows in Share and in All people), so its role decides what
-// it may do.
+// disconnecting it, and what each project says to them. A delegate is a person of this Pi (it shows in Share and in All
+// people), so its role decides what it may do.
 import {
 	arr,
 	bool,
 	EpochMs,
+	editor,
 	method,
 	NAME_MAX,
 	nul,
@@ -15,8 +16,10 @@ import {
 	type Static,
 	str,
 	union,
+	viewer,
 	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
+import { messages } from "./messages.ts";
 import { delegatesPlugin } from "./plugin.ts";
 
 /**
@@ -56,5 +59,26 @@ export const Delegates = delegatesPlugin.remote("access", {
 		renew: method(obj({ delegate: str() }), Offer),
 		/** Ends the sign-in and removes the person. What it made stays. */
 		disconnect: method(obj({ delegate: str() })),
+	},
+});
+
+/** A project's description: short, since a delegate reads those of all its projects at once. */
+export const DESCRIPTION_MAX = 2_000;
+const DescriptionText = str({ max: DESCRIPTION_MAX });
+
+/**
+ * What a project is for and how to ask for it, in its people's words, for the delegates there. A project has at most
+ * one. It is for people alone, and a delegate is one: the project's own agents never get it. The page calls it "Guide
+ * for delegates"; the kind stays `description`, since what is stored is found by it.
+ */
+export const ProjectDescription = delegatesPlugin.thing("description", {
+	version: 1,
+	override: true,
+	make: { atLeast: editor, for: "people" },
+	state: { text: DescriptionText },
+	methods: { set: method(obj({ text: DescriptionText })) },
+	ticks: {
+		read: { label: messages.message("tickRead"), for: "people", gives: ["text"], atLeast: viewer },
+		edit: { label: messages.message("tickEdit"), for: "people", gives: ["read", "set"], atLeast: editor },
 	},
 });
