@@ -1,0 +1,4 @@
+{
+	"extends": ["@earendil-works/pi-roam/biome.plugin.json"],
+	"files": { "includes": ["**", "!!.claude", "!.agents", "!skills-lock.json"] }
+}

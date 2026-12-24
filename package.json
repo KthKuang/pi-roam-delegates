@@ -1,0 +1,41 @@
+{
+	"name": "@kthkuang/pi-roam-delegates",
+	"version": "0.1.0",
+	"description": "Lets agents outside this Pi run its projects and sessions over MCP, each as a person of its own with the role you give it.",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/KthKuang/pi-roam-delegates.git"
+	},
+	"type": "module",
+	"exports": {
+		"./contract": "./contract.ts"
+	},
+	"files": [
+		"*.ts",
+		"*.tsx",
+		"plugin.json",
+		"CHANGELOG.md"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"engines": {
+		"node": ">=26.15.1"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.3.5",
+		"@earendil-works/pi-roam": "1.11.0",
+		"@types/node": "22.19.19",
+		"typescript": "7.1.1-rc"
+	},
+	"scripts": {
+		"types": "tsc -p .",
+		"lint": "biome check .",
+		"demo": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register test/demo.ts",
+		"test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/*.test.ts\""
+	}
+}
